@@ -1,0 +1,979 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>VetHub — Pet Clinic Management</title>
+<script src="https://cdn.tailwindcss.com"></script>
+ 
+<link href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;500;600;700;800&family=Nunito+Sans:wght@400;500;600&display=swap" rel="stylesheet"/>
+<style>
+  *{box-sizing:border-box;margin:0;padding:0}
+  :root{
+    /* Landing page palette */
+    --coral:#F97B6B;--coral-light:#FEE8E5;--coral-mid:#fb8c7e;
+    --teal:#4ECDC4;--teal-light:#E0F7F5;--teal-mid:#38b2aa;
+    --amber:#F4A636;--amber-light:#FEF3DC;
+    --mint:#A8E6CF;--mint-light:#EAF8F2;
+    --lavender:#C5B4E3;--lavender-light:#F0EBFA;
+    --peach:#FFD6A5;--peach-bg:#FFFBF5;
+    /* Gradient bg matching landing */
+    --bg-grad:linear-gradient(135deg,#FFF9F0 0%,#FFF0F0 25%,#F0FAF8 55%,#F5F0FA 100%);
+    --card:#ffffff;--border:#F0E8E0;
+    --text:#2D2D2D;--muted:#8B7D72;
+  }
+  body{font-family:'Nunito',sans-serif;background:var(--peach-bg);background-image:var(--bg-grad);color:var(--text);min-height:100vh;display:flex;background-attachment:fixed}
+ 
+  /* Decorative background blobs */
+  body::before,body::after{content:'';position:fixed;border-radius:50%;pointer-events:none;z-index:0}
+  body::before{width:500px;height:500px;background:radial-gradient(circle,rgba(249,123,107,.08),transparent 70%);top:-100px;left:-100px}
+  body::after{width:600px;height:600px;background:radial-gradient(circle,rgba(78,205,196,.07),transparent 70%);bottom:-150px;right:-100px}
+ 
+  /* ── SIDEBAR ── */
+  .sidebar{
+    width:235px;min-width:235px;
+    background:linear-gradient(180deg,#fff8f5 0%,#fff4f0 100%);
+    display:flex;flex-direction:column;
+    position:sticky;top:0;height:100vh;overflow-y:auto;
+    border-right:2px solid #FFE8DF;z-index:100;flex-shrink:0;
+    position:relative;
+  }
+  .sidebar::before{
+    content:'';position:absolute;inset:0;
+    background:linear-gradient(180deg,rgba(249,123,107,.04) 0%,rgba(78,205,196,.04) 100%);
+    pointer-events:none;z-index:0;
+  }
+  .sidebar>*{position:relative;z-index:1}
+  .sidebar-logo{
+    display:flex;align-items:center;gap:10px;padding:22px 18px 18px;
+    color:var(--text);text-decoration:none;
+    border-bottom:2px dashed #FFD6C8;margin-bottom:10px;
+  }
+  .sidebar-logo-icon{
+    width:40px;height:40px;
+    background:linear-gradient(135deg,var(--coral),var(--amber));
+    border-radius:12px;box-shadow:0 4px 12px rgba(249,123,107,.35);
+    display:flex;align-items:center;justify-content:center;flex-shrink:0;
+  }
+  .sidebar-logo-icon svg{width:22px;height:22px;stroke:#fff}
+  .sidebar-logo span{font-family:'Nunito',sans-serif;font-size:20px;font-weight:800;letter-spacing:-.3px}
+  .sidebar-logo span b{color:var(--coral)}
+  .nav-section{padding:0 10px;margin-bottom:4px}
+  .nav-section-label{
+    font-size:10px;font-weight:700;text-transform:uppercase;letter-spacing:1px;
+    color:var(--muted);padding:8px 10px 4px;opacity:.65;
+  }
+  .nav-link{
+    color:var(--muted);text-decoration:none;
+    padding:10px 13px;border-radius:12px;font-size:13.5px;font-weight:600;
+    transition:all .2s cubic-bezier(.34,1.56,.64,1);display:flex;align-items:center;gap:10px;
+    margin-bottom:3px;
+  }
+  .nav-link:hover{background:rgba(249,123,107,.08);color:var(--coral);transform:translateX(2px)}
+  .nav-link.active{background:linear-gradient(135deg,rgba(249,123,107,.15),rgba(244,166,54,.1));color:var(--coral);box-shadow:0 2px 8px rgba(249,123,107,.15)}
+  .nav-link svg{width:16px;height:16px;flex-shrink:0}
+  .sidebar-footer{
+    margin-top:auto;padding:16px 18px;border-top:2px dashed #FFD6C8;
+  }
+ 
+  /* ── MAIN CONTENT ── */
+  .main-wrap{flex:1;overflow-y:auto;min-width:0;position:relative;z-index:1}
+  .page{display:none;padding:28px 28px 48px}
+  .page.active{display:block}
+ 
+  .card{background:rgba(255,255,255,.9);border:1.5px solid #FFE8DF;border-radius:18px;padding:24px;margin-bottom:20px;backdrop-filter:blur(8px)}
+  .card-sm{background:rgba(255,255,255,.9);border:1.5px solid #FFE8DF;border-radius:14px;padding:18px}
+ 
+  /* ── STAT CARDS ── */
+  .stat-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:16px;margin-bottom:24px}
+  .stat-card{border-radius:20px;padding:22px 20px;display:flex;flex-direction:column;justify-content:space-between;min-height:140px;position:relative;overflow:hidden}
+  .stat-card::before{content:'';position:absolute;width:80px;height:80px;border-radius:50%;top:-20px;right:-20px;opacity:.15}
+  .stat-card-blue  {border:2px solid #BFE3FF;background:linear-gradient(135deg,#EFF8FF,#E0F2FF)}
+  .stat-card-blue::before{background:#2196F3}
+  .stat-card-yellow{border:2px solid #FFE599;background:linear-gradient(135deg,#FFFBEB,#FFF5D0)}
+  .stat-card-yellow::before{background:#F4A636}
+  .stat-card-green {border:2px solid #B8F0E0;background:linear-gradient(135deg,#EDFAF5,#D8F5EC)}
+  .stat-card-green::before{background:#4ECDC4}
+  .stat-card-purple{border:2px solid #DDD0F5;background:linear-gradient(135deg,#F5F0FF,#EDE5FF)}
+  .stat-card-purple::before{background:#9B7EDB}
+  .stat-top{display:flex;align-items:flex-start;justify-content:space-between}
+  .stat-label{font-size:13px;font-weight:600;color:#5a5a6e;line-height:1.4;max-width:120px}
+  .stat-icon-wrap{width:42px;height:42px;border-radius:12px;display:flex;align-items:center;justify-content:center;flex-shrink:0}
+  .stat-icon-wrap svg{width:21px;height:21px}
+  .stat-val{font-size:40px;font-weight:800;color:#1a1a2e;line-height:1;margin-top:12px;font-family:'Nunito',sans-serif}
+ 
+  /* ── QUICK OVERVIEW ── */
+  .overview-card{background:rgba(255,255,255,.85);border:2px solid #FFE8DF;border-radius:20px;padding:22px;margin-bottom:20px;backdrop-filter:blur(8px)}
+  .overview-title{font-size:16px;font-weight:800;color:var(--coral);margin-bottom:16px}
+  .overview-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}
+  .ov-item{background:linear-gradient(135deg,rgba(255,255,255,.8),rgba(255,248,245,.6));border:1.5px solid #FFE8DF;border-radius:14px;padding:16px 18px}
+  .ov-label{font-size:12.5px;color:var(--muted);font-weight:600;margin-bottom:6px}
+  .ov-val{font-size:22px;font-weight:800}
+  .ov-val.green{color:var(--teal)}
+  .ov-val.blue{color:#3B82F6}
+  .ov-val.purple{color:#8B5CF6}
+ 
+  .form-grid{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+  .form-group{display:flex;flex-direction:column;gap:6px}
+  .form-group.full{grid-column:1/-1}
+  label{font-size:13px;font-weight:600;color:var(--muted)}
+  input,select,textarea{
+    width:100%;padding:10px 14px;
+    border:2px solid #FFE0D5;border-radius:11px;
+    font-family:'Nunito Sans',sans-serif;font-size:14px;color:var(--text);
+    background:rgba(255,255,255,.9);outline:none;transition:all .2s;
+  }
+  input:focus,select:focus,textarea:focus{border-color:var(--coral);box-shadow:0 0 0 3px rgba(249,123,107,.12)}
+  textarea{resize:vertical;min-height:80px}
+ 
+  .btn{display:inline-flex;align-items:center;gap:7px;padding:10px 20px;border-radius:12px;font-size:14px;font-weight:700;cursor:pointer;border:none;transition:all .2s cubic-bezier(.34,1.56,.64,1);font-family:'Nunito',sans-serif}
+  .btn-primary{background:linear-gradient(135deg,var(--coral),#f86c5a);color:#fff;box-shadow:0 4px 14px rgba(249,123,107,.35)}
+  .btn-primary:hover{transform:translateY(-2px);box-shadow:0 6px 20px rgba(249,123,107,.45)}
+  .btn-secondary{background:linear-gradient(135deg,#fff0ed,#ffe8e3);color:var(--coral);border:1.5px solid #ffc8bb}
+  .btn-secondary:hover{transform:translateY(-1px);background:linear-gradient(135deg,#ffe8e3,#ffd5cc)}
+  .btn-danger{background:linear-gradient(135deg,#fff0f0,#ffe5e5);color:#E53E3E;border:1.5px solid #ffc0c0}
+  .btn-danger:hover{transform:translateY(-1px);background:linear-gradient(135deg,#ffe5e5,#ffd0d0)}
+  .btn-sm{padding:6px 13px;font-size:12px;border-radius:9px}
+ 
+  .table-wrap{overflow-x:auto;border-radius:16px;border:2px solid #FFE8DF;background:rgba(255,255,255,.85)}
+  table{width:100%;border-collapse:collapse;font-size:13.5px}
+  th{background:linear-gradient(135deg,#FFF5F0,#FFEEE8);padding:12px 16px;text-align:left;font-weight:700;font-size:12px;text-transform:uppercase;letter-spacing:.6px;color:var(--coral);border-bottom:2px solid #FFE0D5}
+  td{padding:12px 16px;border-bottom:1px solid #FFF0EC;color:var(--text);vertical-align:middle;font-family:'Nunito Sans',sans-serif}
+  tr:last-child td{border-bottom:none}
+  tr:hover td{background:rgba(249,123,107,.04)}
+ 
+  .badge{display:inline-flex;align-items:center;gap:4px;padding:5px 12px;border-radius:20px;font-size:11.5px;font-weight:700}
+  .badge-pending{background:var(--amber-light);color:#B45309}
+  .badge-done{background:var(--teal-light);color:#0F766E}
+  .badge-cancelled{background:#FFE5E5;color:#DC2626}
+ 
+  .section-header{display:flex;align-items:center;justify-content:space-between;margin-bottom:18px}
+  .section-title{font-family:'Nunito',sans-serif;font-size:24px;font-weight:800;color:var(--text)}
+  .section-sub{font-size:13px;color:var(--muted);margin-top:2px;font-weight:500}
+ 
+  .type-pill{display:inline-flex;align-items:center;gap:5px;padding:3px 11px;background:linear-gradient(135deg,var(--teal-light),rgba(168,230,207,.3));color:#0F766E;border-radius:20px;font-size:12px;font-weight:700}
+ 
+  .alert{padding:14px 18px;border-radius:13px;font-size:13.5px;margin-bottom:16px;display:none;font-weight:600}
+  .alert-success{background:linear-gradient(135deg,#E0FAF5,#D0F5EC);color:#065F46;border:1.5px solid var(--mint)}
+  .alert.show{display:block}
+ 
+  .appt-row{display:flex;align-items:center;gap:12px;padding:12px 0;border-bottom:1px solid #FFF0EC}
+  .appt-row:last-child{border-bottom:none}
+  .appt-avatar{width:42px;height:42px;border-radius:12px;background:linear-gradient(135deg,var(--coral-light),var(--peach));display:flex;align-items:center;justify-content:center;flex-shrink:0;font-size:20px}
+  .appt-info{flex:1}
+  .appt-name{font-weight:700;font-size:14px}
+  .appt-meta{font-size:12px;color:var(--muted);margin-top:1px}
+ 
+  .modal-overlay{display:none;position:fixed;inset:0;background:rgba(45,20,10,.3);backdrop-filter:blur(4px);z-index:200;align-items:center;justify-content:center}
+  .modal-overlay.open{display:flex}
+  .modal{background:linear-gradient(145deg,#fff,#fff8f5);border-radius:22px;width:460px;max-width:95vw;padding:28px;box-shadow:0 24px 60px rgba(249,123,107,.2),0 4px 20px rgba(0,0,0,.08);border:2px solid #FFE0D5}
+  .modal-header{display:flex;align-items:center;justify-content:space-between;margin-bottom:20px}
+  .modal-title{font-family:'Nunito',sans-serif;font-size:19px;font-weight:800}
+  .modal-close{width:32px;height:32px;border-radius:10px;background:#FFE8DF;border:none;cursor:pointer;display:flex;align-items:center;justify-content:center;color:var(--coral);transition:all .2s}
+  .modal-close:hover{background:var(--coral);color:#fff;transform:rotate(90deg)}
+ 
+  .search-box{position:relative}
+  .search-box input{padding-left:40px}
+  .search-box svg{position:absolute;left:13px;top:50%;transform:translateY(-50%);width:15px;height:15px;color:var(--muted);pointer-events:none}
+ 
+  /* ── RESPONSIVE ── */
+  @media(max-width:800px){
+    body{flex-direction:column}
+    .sidebar{width:100%;min-width:unset;height:auto;position:relative;flex-direction:row;flex-wrap:wrap;overflow:visible}
+    .sidebar-logo{border-bottom:none;margin-bottom:0;padding:14px 16px}
+    .nav-section{display:flex;gap:2px;padding:8px 8px}
+    .nav-section-label{display:none}
+    .nav-link span{display:none}
+    .nav-link{padding:8px 10px}
+    .sidebar-footer{display:none}
+    .stat-grid{grid-template-columns:1fr 1fr}
+    .form-grid{grid-template-columns:1fr}
+    .form-group.full{grid-column:1}
+    .page{padding:16px 14px 40px}
+  }
+</style>
+</head>
+<body>
+ 
+<!-- ==================== SIDEBAR ==================== -->
+<aside class="sidebar">
+  <a href="#" class="sidebar-logo" onclick="showPage('dashboard')">
+    <div class="sidebar-logo-icon">
+      <svg viewBox="0 0 24 24" fill="none" stroke="#1a7a4a" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"/>
+      </svg>
+    </div>
+    <span><b>Vet</b>Hub</span>
+  </a>
+ 
+  <div class="nav-section">
+    <div class="nav-section-label">Main</div>
+    <a href="#" class="nav-link active" id="nav-dashboard" onclick="showPage('dashboard')">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/></svg>
+      <span>Dashboard</span>
+    </a>
+  </div>
+ 
+  <div class="nav-section">
+    <div class="nav-section-label">Clinic</div>
+    <a href="#" class="nav-link" id="nav-book" onclick="showPage('book')">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M8 2v4M16 2v4M3 10h18M5 4h14a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2z"/><path d="M8 14h.01M12 14h.01M16 14h.01M8 18h.01M12 18h.01"/></svg>
+      <span>Book Appointment</span>
+    </a>
+    <a href="#" class="nav-link" id="nav-schedule" onclick="showPage('schedule')">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 5H7a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V7a2 2 0 0 0-2-2h-2M9 5a2 2 0 0 0 2 2h2a2 2 0 0 0 2-2M9 5a2 2 0 0 0 2-2h2a2 2 0 0 0 2 2m-6 7 2 2 4-4"/></svg>
+      <span>Appointments</span>
+    </a>
+    <a href="#" class="nav-link" id="nav-pets" onclick="showPage('pets')">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/><polyline points="9 11 11 13 15 9"/></svg>
+      <span>Appointment Records</span>
+    </a>
+  </div>
+ 
+  <div class="nav-section" id="nav-section-staff" style="display:none">
+    <div class="nav-section-label">Admin</div>
+    <a href="#" class="nav-link" id="nav-staff" onclick="showPage('staff')">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>
+      <span>Staff Management</span>
+    </a>
+  </div>
+ 
+  <div class="sidebar-footer">
+    <div style="display:flex;align-items:center;gap:10px">
+      <div id="user-avatar" style="width:36px;height:36px;border-radius:50%;background:linear-gradient(135deg,var(--coral),var(--amber));display:flex;align-items:center;justify-content:center;font-weight:800;font-size:13px;color:#fff;flex-shrink:0;box-shadow:0 3px 10px rgba(249,123,107,.35)">A</div>
+      <div style="flex:1;min-width:0">
+        <div id="user-name" style="font-size:13px;color:var(--text);font-weight:700">Admin</div>
+        <div id="user-role-label" style="font-size:11px;color:var(--muted)">Clinic Manager</div>
+      </div>
+      <button onclick="doLogout()" title="Logout" style="border:none;background:rgba(249,123,107,0.1);color:var(--coral);width:30px;height:30px;border-radius:8px;cursor:pointer;display:flex;align-items:center;justify-content:center;transition:all .2s;flex-shrink:0" onmouseover="this.style.background='var(--coral)';this.style.color='#fff'" onmouseout="this.style.background='rgba(249,123,107,0.1)';this.style.color='var(--coral)'">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" width="15" height="15"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><polyline points="16 17 21 12 16 7"/><line x1="21" y1="12" x2="9" y2="12"/></svg>
+      </button>
+    </div>
+  </div>
+</aside>
+ 
+<!-- ==================== MAIN CONTENT ==================== -->
+<div class="main-wrap">
+ 
+<!-- ==================== DASHBOARD ==================== -->
+<div id="page-dashboard" class="page active">
+  <div style="margin-bottom:24px">
+    <h1 style="font-size:28px;font-weight:800;color:var(--text)">Welcome to <span style="color:var(--coral)">VetHub</span> 🐾</h1>
+    <p style="font-size:14px;color:var(--muted);margin-top:3px;font-weight:500">Pet Clinic Management System</p>
+  </div>
+ 
+  <!-- Stat Cards -->
+  <div class="stat-grid">
+    <div class="stat-card stat-card-blue">
+      <div class="stat-top">
+        <div class="stat-label">Total Appointments</div>
+        <div class="stat-icon-wrap" style="background:#dbeafe">
+          <svg viewBox="0 0 24 24" fill="none" stroke="#2563eb" stroke-width="2"><path d="M5 4h14a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2zM16 2v4M8 2v4M3 10h18"/></svg>
+        </div>
+      </div>
+      <div class="stat-val" id="stat-total">0</div>
+    </div>
+    <div class="stat-card stat-card-yellow">
+      <div class="stat-top">
+        <div class="stat-label">Pending Appointments</div>
+        <div class="stat-icon-wrap" style="background:#fef9c3">
+          <svg viewBox="0 0 24 24" fill="none" stroke="#d97706" stroke-width="2"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
+        </div>
+      </div>
+      <div class="stat-val" id="stat-pending">0</div>
+    </div>
+    <div class="stat-card stat-card-green">
+      <div class="stat-top">
+        <div class="stat-label">Completed Appointments</div>
+        <div class="stat-icon-wrap" style="background:#dcfce7">
+          <svg viewBox="0 0 24 24" fill="none" stroke="#16a34a" stroke-width="2"><circle cx="12" cy="12" r="10"/><path d="m9 12 2 2 4-4"/></svg>
+        </div>
+      </div>
+      <div class="stat-val" id="stat-done">0</div>
+    </div>
+    <div class="stat-card stat-card-purple">
+      <div class="stat-top">
+        <div class="stat-label">Total Pets Registered</div>
+        <div class="stat-icon-wrap" style="background:#ede9fe">
+          <svg viewBox="0 0 24 24" fill="none" stroke="#7c3aed" stroke-width="2"><circle cx="11" cy="4" r="2"/><circle cx="18" cy="8" r="2"/><circle cx="20" cy="16" r="2"/><path d="M9 10a5 5 0 0 1 5 5v3.5a3.5 3.5 0 0 1-6.84 1.045Q6.52 17.48 4.46 16.84A3.5 3.5 0 0 1 5.5 10Z"/></svg>
+        </div>
+      </div>
+      <div class="stat-val" id="stat-pets">0</div>
+    </div>
+  </div>
+ 
+  <!-- Quick Overview -->
+  <div class="overview-card">
+    <div class="overview-title">Quick Overview</div>
+    <div class="overview-grid">
+      <div class="ov-item">
+        <div class="ov-label">Appointment Status</div>
+        <div class="ov-val green" id="ov-status">0 Pending</div>
+      </div>
+      <div class="ov-item">
+        <div class="ov-label">Completion Rate</div>
+        <div class="ov-val blue" id="ov-rate">0%</div>
+      </div>
+      <div class="ov-item">
+        <div class="ov-label">Pets in System</div>
+        <div class="ov-val purple" id="ov-pets">0</div>
+      </div>
+    </div>
+  </div>
+ 
+  <!-- Bottom panels -->
+  <div style="display:grid;grid-template-columns:1fr 1fr;gap:20px">
+    <div class="card">
+      <div class="section-header" style="margin-bottom:14px">
+        <div>
+          <div style="font-weight:700;font-size:15px">Upcoming Appointments</div>
+          <div class="section-sub">Pending visits</div>
+        </div>
+        <button class="btn btn-secondary btn-sm" onclick="showPage('schedule')">View all</button>
+      </div>
+      <div id="dash-upcoming">
+        <div style="text-align:center;padding:24px;color:var(--muted);font-size:13px">No upcoming appointments</div>
+      </div>
+    </div>
+    <div class="card">
+      <div class="section-header" style="margin-bottom:14px">
+        <div>
+          <div style="font-weight:700;font-size:15px">Recently Added Pets</div>
+        </div>
+        <button class="btn btn-secondary btn-sm" onclick="showPage('pets')">View all</button>
+      </div>
+      <div id="dash-pets">
+        <div style="text-align:center;padding:24px;color:var(--muted);font-size:13px">No pets registered yet</div>
+      </div>
+    </div>
+  </div>
+</div>
+ 
+<!-- ==================== PETS & OWNERS ==================== -->
+<div id="page-pets" class="page">
+  <div class="section-header">
+    <div>
+      <h1 class="section-title">Pets & Owners</h1>
+      <p class="section-sub">Manage registered pets and their owners</p>
+    </div>
+  </div>
+  <div id="alert-pet" class="alert alert-success">✓ Pet and owner added successfully!</div>
+  <div class="card" style="padding:16px 20px;margin-bottom:16px">
+    <div class="search-box" style="max-width:340px">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.35-4.35"/></svg>
+      <input type="text" placeholder="Search pets or owners..." id="pet-search" oninput="filterPets()"/>
+    </div>
+  </div>
+  <div class="table-wrap">
+    <table>
+      <thead><tr>
+        <th>Pet Name</th><th>Type / Breed</th><th>Owner</th><th>Contact</th><th>Last Appointment</th>
+      </tr></thead>
+      <tbody id="pets-tbody">
+        <tr><td colspan="5" style="text-align:center;color:var(--muted);padding:32px">No pets registered yet. Add one above!</td></tr>
+      </tbody>
+    </table>
+  </div>
+</div>
+ 
+<!-- ==================== BOOK APPOINTMENT ==================== -->
+<div id="page-book" class="page">
+  <div class="section-header">
+    <div>
+      <h1 class="section-title">Book Appointment</h1>
+      <p class="section-sub">Schedule a new clinic visit</p>
+    </div>
+  </div>
+  <div id="alert-book" class="alert alert-success">✓ Appointment booked successfully!</div>
+  <div class="card" style="max-width:640px">
+    <!-- Owner Section -->
+    <div style="margin-bottom:18px;padding-bottom:18px;border-bottom:1px solid #FFE0D5">
+      <div style="font-size:12px;font-weight:600;text-transform:uppercase;letter-spacing:.5px;color:var(--muted);margin-bottom:12px">Owner Information</div>
+      <div class="form-grid">
+        <div class="form-group full">
+          <label>Owner Name *</label>
+          <input type="text" id="book-owner-name" placeholder="Juan dela Cruz"/>
+        </div>
+        <div class="form-group full">
+          <label>Contact Number *</label>
+          <input type="tel" id="book-owner-contact" placeholder="09xx-xxx-xxxx"/>
+        </div>
+      </div>
+    </div>
+    <!-- Pet Section -->
+    <div style="margin-bottom:18px;padding-bottom:18px;border-bottom:1px solid #FFE0D5">
+      <div style="font-size:12px;font-weight:600;text-transform:uppercase;letter-spacing:.5px;color:var(--muted);margin-bottom:12px">Pet Information</div>
+      <div class="form-grid">
+        <div class="form-group full">
+          <label>Pet Name *</label>
+          <input type="text" id="book-pet-name" placeholder="Enter your pet's name (e.g. Mochi, Nemo...)"/>
+        </div>
+        <div class="form-group">
+          <label>Pet Type *</label>
+          <select id="book-pet-type">
+            <option value="">— choose a pet —</option>
+            <option value="Dog">🐶 Dog</option>
+            <option value="Cat">🐱 Cat</option>
+            <option value="Bird">🐦 Bird</option>
+            <option value="Rabbit">🐰 Rabbit</option>
+            <option value="Hamster">🐹 Hamster</option>
+            <option value="Fish">🐠 Fish</option>
+            <option value="Other">🐾 Other</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label>Breed</label>
+          <input type="text" id="book-pet-breed" placeholder="Aspin, Persian..."/>
+        </div>
+      </div>
+    </div>
+    <!-- Appointment Section -->
+    <div>
+      <div style="font-size:12px;font-weight:600;text-transform:uppercase;letter-spacing:.5px;color:var(--muted);margin-bottom:12px">Appointment Details</div>
+      <div class="form-grid">
+        <div class="form-group">
+          <label>Date *</label>
+          <input type="date" id="book-date"/>
+        </div>
+        <div class="form-group">
+          <label>Time *</label>
+          <input type="time" id="book-time"/>
+        </div>
+        <div class="form-group full">
+          <label>Reason for Visit *</label>
+          <textarea id="book-reason" placeholder="Describe the reason for the visit..."></textarea>
+        </div>
+        <div class="form-group full">
+          <button class="btn btn-primary" onclick="bookAppointment()">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" width="15" height="15"><path d="M5 4h14a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2zM16 2v4M8 2v4M3 10h18"/></svg>
+            Book Appointment
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+ 
+<!-- ==================== SCHEDULE ==================== -->
+<div id="page-schedule" class="page">
+  <div class="section-header">
+    <div>
+      <h1 class="section-title">Appointment Schedule</h1>
+      <p class="section-sub">All scheduled clinic visits</p>
+    </div>
+    <div style="display:flex;gap:10px">
+      <select id="filter-status" onchange="filterAppts()" style="width:auto;padding:8px 12px;font-size:13px;border-radius:8px">
+        <option value="">All Status</option>
+        <option value="Pending">Pending</option>
+        <option value="Done">Done</option>
+        <option value="Cancelled">Cancelled</option>
+      </select>
+      <button class="btn btn-primary btn-sm" onclick="showPage('book')">+ New</button>
+    </div>
+  </div>
+  <div id="alert-sched" class="alert alert-success">✓ Status updated successfully!</div>
+  <div class="table-wrap">
+    <table>
+      <thead><tr>
+        <th>Pet</th><th>Owner</th><th>Date & Time</th><th>Reason</th><th>Status</th><th>Actions</th>
+      </tr></thead>
+      <tbody id="sched-tbody">
+        <tr><td colspan="6" style="text-align:center;color:var(--muted);padding:32px">No appointments booked yet.</td></tr>
+      </tbody>
+    </table>
+  </div>
+</div>
+ 
+</div><!-- end main-wrap -->
+ 
+<!-- ==================== ADD PET MODAL ==================== -->
+<div class="modal-overlay" id="pet-modal">
+  <div class="modal">
+    <div class="modal-header">
+      <div class="modal-title">Add Pet & Owner</div>
+      <button class="modal-close" onclick="closePetModal()">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" width="14" height="14"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+      </button>
+    </div>
+    <div style="margin-bottom:14px;padding-bottom:14px;border-bottom:1px solid #FFE0D5">
+      <div style="font-size:12px;font-weight:600;text-transform:uppercase;letter-spacing:.5px;color:var(--muted);margin-bottom:12px">Owner Information</div>
+      <div class="form-grid">
+        <div class="form-group full"><label>Owner Name *</label><input type="text" id="m-owner-name" placeholder="Juan dela Cruz"/></div>
+        <div class="form-group full"><label>Contact Number *</label><input type="tel" id="m-owner-contact" placeholder="09xx-xxx-xxxx"/></div>
+      </div>
+    </div>
+    <div style="margin-bottom:18px">
+      <div style="font-size:12px;font-weight:600;text-transform:uppercase;letter-spacing:.5px;color:var(--muted);margin-bottom:12px">Pet Information</div>
+      <div class="form-grid">
+        <div class="form-group full"><label>Pet Name *</label><input type="text" id="m-pet-name" placeholder="Buddy"/></div>
+        <div class="form-group">
+          <label>Type *</label>
+          <select id="m-pet-type">
+            <option value="">Select type</option>
+            <option>Dog</option><option>Cat</option><option>Bird</option>
+            <option>Rabbit</option><option>Hamster</option><option>Fish</option><option>Other</option>
+          </select>
+        </div>
+        <div class="form-group"><label>Breed</label><input type="text" id="m-pet-breed" placeholder="Aspin, Persian..."/></div>
+      </div>
+    </div>
+    <div style="display:flex;gap:10px;justify-content:flex-end">
+      <button class="btn btn-secondary" onclick="closePetModal()">Cancel</button>
+      <button class="btn btn-primary" onclick="savePet()">Save Pet & Owner</button>
+    </div>
+  </div>
+</div>
+ 
+<!-- ==================== STAFF MANAGEMENT PAGE ==================== -->
+<div id="page-staff" class="page" style="max-width:100%;width:100%">
+  <div class="section-header">
+    <div>
+      <div class="section-title">Staff Management</div>
+      <div class="section-sub">Add and manage staff accounts</div>
+    </div>
+    <button class="btn btn-primary" onclick="openAddStaffModal()">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" width="15" height="15"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+      Add Staff
+    </button>
+  </div>
+  <div id="alert-staff" class="alert alert-success">✓ Staff account saved successfully!</div>
+  <div class="card" style="padding:0;overflow:hidden;width:100%;min-height:400px;max-width:100%">
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr>
+            <th>Staff</th>
+            <th>Username</th>
+            <th>Role</th>
+            <th>Full Name</th>
+            <th>Action</th>
+          </tr>
+        </thead>
+        <tbody id="staff-tbody">
+          <tr><td colspan="5" style="text-align:center;color:var(--muted);padding:32px">Loading staff...</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+</div>
+ 
+<!-- Add Staff Modal -->
+<div class="modal-overlay" id="staff-modal">
+  <div class="modal" style="width:460px">
+    <div class="modal-header">
+      <div class="modal-title">Add New Staff</div>
+      <button class="modal-close" onclick="closeStaffModal()">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" width="14" height="14"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+      </button>
+    </div>
+    <div class="form-grid" style="margin-bottom:16px">
+      <div class="form-group full"><label>Full Name *</label><input type="text" id="s-fullname" placeholder="e.g. Juan dela Cruz"/></div>
+      <div class="form-group"><label>Username *</label><input type="text" id="s-username" placeholder="e.g. jdelacruz"/></div>
+      <div class="form-group"><label>Password *</label><input type="password" id="s-password" placeholder="Enter password"/></div>
+    </div>
+    <div id="staff-modal-error" style="display:none;background:#FFE5E5;color:#DC2626;border-radius:10px;padding:10px 14px;font-size:13px;font-weight:600;margin-bottom:14px"></div>
+    <div style="display:flex;gap:10px;justify-content:flex-end">
+      <button class="btn btn-secondary" onclick="closeStaffModal()">Cancel</button>
+      <button class="btn btn-primary" onclick="saveStaff()">Create Staff Account</button>
+    </div>
+  </div>
+</div>
+ 
+<!-- Delete Staff Confirm Modal -->
+<div class="modal-overlay" id="delete-staff-modal">
+  <div class="modal" style="width:380px;text-align:center">
+    <div style="width:64px;height:64px;border-radius:50%;background:linear-gradient(135deg,#FFE5E5,#FFD0D0);display:flex;align-items:center;justify-content:center;margin:0 auto 16px;font-size:30px">🗑️</div>
+    <div class="modal-title" style="margin-bottom:8px">Delete Staff?</div>
+    <p style="font-size:13.5px;color:var(--muted);font-weight:500;margin-bottom:24px">Are you sure you want to delete this staff account? This cannot be undone.</p>
+    <input type="hidden" id="delete-staff-id"/>
+    <div style="display:flex;gap:10px;justify-content:center">
+      <button class="btn btn-secondary" style="flex:1;justify-content:center" onclick="closeDeleteStaffModal()">Cancel</button>
+      <button class="btn btn-danger" style="flex:1;justify-content:center;background:linear-gradient(135deg,#E53E3E,#c53030);color:#fff;border:none" onclick="confirmDeleteStaff()">Yes, Delete</button>
+    </div>
+  </div>
+</div>
+ 
+<!-- ==================== LOGOUT CONFIRM MODAL ==================== -->
+<div class="modal-overlay" id="logout-modal-overlay">
+  <div class="modal" style="width:380px;text-align:center">
+    <div style="width:64px;height:64px;border-radius:50%;background:linear-gradient(135deg,#FFE8E5,#FFD0C7);display:flex;align-items:center;justify-content:center;margin:0 auto 16px;font-size:30px">🚪</div>
+    <div class="modal-title" style="margin-bottom:8px">Log Out?</div>
+    <p style="font-size:13.5px;color:var(--muted);font-weight:500;margin-bottom:24px">Are you sure you want to log out of VetHub?</p>
+    <div style="display:flex;gap:10px;justify-content:center">
+      <button class="btn btn-secondary" style="flex:1;justify-content:center" onclick="closeLogoutModal()">Cancel</button>
+      <button class="btn btn-danger" style="flex:1;justify-content:center;background:linear-gradient(135deg,var(--coral),#f86c5a);color:#fff;border:none" onclick="confirmLogout()">Yes, Log Out</button>
+    </div>
+  </div>
+</div>
+ 
+<!-- ==================== STATUS MODAL ==================== -->
+<div class="modal-overlay" id="status-modal">
+  <div class="modal" style="width:360px">
+    <div class="modal-header">
+      <div class="modal-title">Update Status</div>
+      <button class="modal-close" onclick="closeStatusModal()">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" width="14" height="14"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+      </button>
+    </div>
+    <input type="hidden" id="status-appt-id"/>
+    <div class="form-group" style="margin-bottom:18px">
+      <label>Appointment Status</label>
+      <select id="status-select">
+        <option value="Pending">Pending</option>
+        <option value="Done">Done</option>
+        <option value="Cancelled">Cancelled</option>
+      </select>
+    </div>
+    <div style="display:flex;gap:10px;justify-content:flex-end">
+      <button class="btn btn-secondary" onclick="closeStatusModal()">Cancel</button>
+      <button class="btn btn-primary" onclick="saveStatus()">Update</button>
+    </div>
+  </div>
+</div>
+ 
+<script>
+// ── AUTH ──
+const token = localStorage.getItem('vethub_token');
+const currentUser = JSON.parse(localStorage.getItem('vethub_user') || 'null');
+ 
+if (!token || !currentUser) { window.location.href = '/'; }
+ 
+const isAdmin = currentUser && currentUser.role === 'admin';
+ 
+function authHeaders() {
+  return { 'Content-Type': 'application/json', 'Authorization': 'Bearer ' + token };
+}
+ 
+function doLogout() {
+  document.getElementById('logout-modal-overlay').classList.add('open');
+}
+ 
+function closeLogoutModal() {
+  document.getElementById('logout-modal-overlay').classList.remove('open');
+}
+ 
+function confirmLogout() {
+  localStorage.removeItem('vethub_token');
+  localStorage.removeItem('vethub_user');
+  window.location.href = '/';
+}
+ 
+function initUserUI() {
+  if (!currentUser) return;
+  const initial = (currentUser.full_name || currentUser.username || 'U')[0].toUpperCase();
+  document.getElementById('user-avatar').textContent = initial;
+  if (!isAdmin) document.getElementById('user-avatar').style.background = 'linear-gradient(135deg,#4ECDC4,#38a0a8)';
+  document.getElementById('user-name').textContent = currentUser.full_name || currentUser.username;
+  document.getElementById('user-role-label').textContent = isAdmin ? 'Admin · Full Access' : 'Staff · Limited Access';
+}
+ 
+function applyRoleRestrictions() {
+  if (!isAdmin) {
+    document.querySelectorAll('[onclick="openAddPetModal()"]').forEach(b => b.style.display = 'none');
+    const banner = document.createElement('div');
+    banner.style.cssText = 'background:linear-gradient(135deg,#E0F7F5,#D0F0F8);border:1.5px solid #4ECDC4;border-radius:12px;padding:10px 16px;font-size:13px;font-weight:700;color:#0a7c76;display:flex;align-items:center;gap:8px;position:sticky;top:0;z-index:50;margin-bottom:0;';
+    banner.innerHTML = '🐱 <span>Staff View — You can view records and update appointment status. Delete & add are admin-only.</span>';
+    document.querySelector('.main-wrap').insertBefore(banner, document.querySelector('.main-wrap').firstChild);
+  } else {
+    document.getElementById('nav-section-staff').style.display = 'block';
+  }
+}
+ 
+// ── STAFF MANAGEMENT ──
+async function loadStaff() {
+  try {
+    const res = await fetch('/api/users', { headers: authHeaders() });
+    const data = await res.json();
+    renderStaffTable(data);
+  } catch (e) {
+    document.getElementById('staff-tbody').innerHTML = '<tr><td colspan="5" style="text-align:center;color:var(--muted);padding:32px">Failed to load staff.</td></tr>';
+  }
+}
+ 
+function renderStaffTable(users) {
+  const tbody = document.getElementById('staff-tbody');
+  if (!users.length) { tbody.innerHTML = '<tr><td colspan="5" style="text-align:center;color:var(--muted);padding:32px">No staff accounts found.</td></tr>'; return; }
+  tbody.innerHTML = users.map(u => {
+    const isCurrentUser = u.user_id === currentUser.user_id;
+    const roleColor = u.role === 'admin' ? 'var(--coral)' : '#0F766E';
+    const roleBg = u.role === 'admin' ? 'var(--coral-light)' : 'var(--teal-light)';
+    const initial = (u.full_name || u.username || 'U')[0].toUpperCase();
+    const avatarBg = u.role === 'admin' ? 'linear-gradient(135deg,var(--coral),var(--amber))' : 'linear-gradient(135deg,#4ECDC4,#38a0a8)';
+    return `<tr>
+      <td><div style="display:flex;align-items:center;gap:10px">
+        <div style="width:34px;height:34px;border-radius:50%;background:${avatarBg};display:flex;align-items:center;justify-content:center;font-weight:800;font-size:13px;color:#fff;flex-shrink:0">${initial}</div>
+        <span style="font-weight:700">${u.full_name || '—'}</span>
+        ${isCurrentUser ? '<span style="font-size:10px;background:#FEF3DC;color:#B45309;padding:2px 8px;border-radius:20px;font-weight:700">You</span>' : ''}
+      </div></td>
+      <td style="color:var(--muted)">${u.username}</td>
+      <td><span style="background:${roleBg};color:${roleColor};padding:3px 12px;border-radius:20px;font-size:12px;font-weight:700;text-transform:capitalize">${u.role}</span></td>
+      <td>${u.full_name || '—'}</td>
+      <td>${isCurrentUser ? '<span style="font-size:12px;color:var(--muted)">—</span>' : `<button class="btn btn-danger btn-sm" onclick="openDeleteStaffModal(${u.user_id})">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="13" height="13"><polyline points="3 6 5 6 21 6"/><path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"/></svg>
+        Delete
+      </button>`}</td>
+    </tr>`;
+  }).join('');
+}
+ 
+function openAddStaffModal() {
+  document.getElementById('s-fullname').value = '';
+  document.getElementById('s-username').value = '';
+  document.getElementById('s-password').value = '';
+  document.getElementById('staff-modal-error').style.display = 'none';
+  document.getElementById('staff-modal').classList.add('open');
+}
+function closeStaffModal() { document.getElementById('staff-modal').classList.remove('open'); }
+ 
+async function saveStaff() {
+  const fullname = document.getElementById('s-fullname').value.trim();
+  const username = document.getElementById('s-username').value.trim();
+  const password = document.getElementById('s-password').value;
+  const errEl = document.getElementById('staff-modal-error');
+  if (!fullname || !username || !password) { errEl.textContent = 'Please fill in all fields.'; errEl.style.display = 'block'; return; }
+  try {
+    const res = await fetch('/api/users', {
+      method: 'POST',
+      headers: authHeaders(),
+      body: JSON.stringify({ username, password, full_name: fullname, role: 'staff' })
+    });
+    const data = await res.json();
+    if (!res.ok) { errEl.textContent = data.error || 'Failed to create staff.'; errEl.style.display = 'block'; return; }
+    closeStaffModal();
+    showAlert('alert-staff');
+    loadStaff();
+  } catch (e) { errEl.textContent = 'Connection error.'; errEl.style.display = 'block'; }
+}
+ 
+function openDeleteStaffModal(id) {
+  document.getElementById('delete-staff-id').value = id;
+  document.getElementById('delete-staff-modal').classList.add('open');
+}
+function closeDeleteStaffModal() { document.getElementById('delete-staff-modal').classList.remove('open'); }
+ 
+async function confirmDeleteStaff() {
+  const id = document.getElementById('delete-staff-id').value;
+  try {
+    await fetch('/api/users/' + id, { method: 'DELETE', headers: authHeaders() });
+    closeDeleteStaffModal();
+    loadStaff();
+  } catch (e) { alert('Failed to delete staff.'); }
+}
+ 
+// ── localStorage persistence ──
+const DEFAULTS = {
+  owners:[
+    {owner_id:1,name:"Maria Santos",contact:"0912-345-6789"},
+    {owner_id:2,name:"Juan Reyes",contact:"0923-456-7890"}
+  ],
+  pets:[
+    {pet_id:1,owner_id:1,pet_name:"Mochi",type:"Dog",breed:"Shih Tzu"},
+    {pet_id:2,owner_id:2,pet_name:"Nemo",type:"Cat",breed:"Persian"}
+  ],
+  appointments:[
+    {appointment_id:1,pet_id:1,pet_name:"Mochi",pet_type:"Dog",owner_name:"Maria Santos",date:"2025-04-15",time:"09:00",reason:"Annual vaccination",status:"Pending"},
+    {appointment_id:2,pet_id:2,pet_name:"Nemo",pet_type:"Cat",owner_name:"Juan Reyes",date:"2025-04-14",time:"14:30",reason:"Skin check-up",status:"Done"}
+  ],
+  nextOwnerId:3,nextPetId:3,nextApptId:3
+};
+ 
+function load(key){try{const v=localStorage.getItem('vethub_'+key);return v?JSON.parse(v):null;}catch(e){return null;}}
+function save(){
+  localStorage.setItem('vethub_owners',JSON.stringify(owners));
+  localStorage.setItem('vethub_pets',JSON.stringify(pets));
+  localStorage.setItem('vethub_appointments',JSON.stringify(appointments));
+  localStorage.setItem('vethub_nextOwnerId',JSON.stringify(nextOwnerId));
+  localStorage.setItem('vethub_nextPetId',JSON.stringify(nextPetId));
+  localStorage.setItem('vethub_nextApptId',JSON.stringify(nextApptId));
+}
+ 
+let owners       = load('owners')       ?? DEFAULTS.owners;
+let pets         = load('pets')         ?? DEFAULTS.pets;
+let appointments = load('appointments') ?? DEFAULTS.appointments;
+let nextOwnerId  = load('nextOwnerId')  ?? DEFAULTS.nextOwnerId;
+let nextPetId    = load('nextPetId')    ?? DEFAULTS.nextPetId;
+let nextApptId   = load('nextApptId')   ?? DEFAULTS.nextApptId;
+const petEmoji={Dog:"🐶",Cat:"🐱",Bird:"🐦",Rabbit:"🐰",Hamster:"🐹",Fish:"🐠",Other:"🐾"};
+ 
+function showPage(id){
+  document.querySelectorAll('.page').forEach(p=>p.classList.remove('active'));
+  document.querySelectorAll('.nav-link').forEach(n=>n.classList.remove('active'));
+  document.getElementById('page-'+id).classList.add('active');
+  document.getElementById('nav-'+id).classList.add('active');
+  if(id==='dashboard')renderDashboard();
+  if(id==='pets')renderPets();
+  if(id==='book')renderBookForm();
+  if(id==='schedule')renderSchedule();
+  if(id==='staff')loadStaff();
+}
+ 
+function renderDashboard(){
+  const pending=appointments.filter(a=>a.status==='Pending').length;
+  const done=appointments.filter(a=>a.status==='Done').length;
+  const total=appointments.length;
+  document.getElementById('stat-total').textContent=total;
+  document.getElementById('stat-pending').textContent=pending;
+  document.getElementById('stat-done').textContent=done;
+  document.getElementById('stat-pets').textContent=pets.length;
+  document.getElementById('ov-status').textContent=pending+' Pending';
+  document.getElementById('ov-rate').textContent=(total?Math.round(done/total*100):0)+'%';
+  document.getElementById('ov-pets').textContent=pets.length;
+  const upcoming=appointments.filter(a=>a.status==='Pending').sort((a,b)=>a.date.localeCompare(b.date)).slice(0,5);
+  const uEl=document.getElementById('dash-upcoming');
+  if(!upcoming.length){uEl.innerHTML='<div style="text-align:center;padding:24px;color:var(--muted);font-size:13px">No upcoming appointments</div>';return;}
+  uEl.innerHTML=upcoming.map(a=>{
+    const d=new Date(a.date+'T12:00');
+    return `<div class="appt-row">
+      <div class="appt-avatar">${petEmoji[a.pet_type]||'🐾'}</div>
+      <div class="appt-info">
+        <div class="appt-name">${a.pet_name||'—'}</div>
+        <div class="appt-meta">${a.owner_name||'—'} · ${a.reason}</div>
+      </div>
+      <div style="text-align:right">
+        <div style="font-size:13px;font-weight:600">${d.toLocaleDateString('en-PH',{month:'short',day:'numeric'})}</div>
+        <div style="font-size:12px;color:var(--muted)">${fmtTime(a.time)}</div>
+      </div>
+    </div>`;
+  }).join('');
+  const recent=[...pets].reverse().slice(0,4);
+  const pEl=document.getElementById('dash-pets');
+  if(!recent.length){pEl.innerHTML='<div style="text-align:center;padding:24px;color:var(--muted);font-size:13px">No pets registered yet</div>';return;}
+  pEl.innerHTML=recent.map(pet=>{
+    const owner=owners.find(o=>o.owner_id===pet.owner_id)||{};
+    return `<div class="appt-row">
+      <div class="appt-avatar">${petEmoji[pet.type]||'🐾'}</div>
+      <div class="appt-info">
+        <div class="appt-name">${pet.pet_name} <span class="type-pill" style="margin-left:4px">${pet.type}</span></div>
+        <div class="appt-meta">${pet.breed||'Unknown breed'} · Owner: ${owner.name||'—'}</div>
+      </div>
+    </div>`;
+  }).join('');
+}
+ 
+function renderPets(filter=''){
+  const tbody=document.getElementById('pets-tbody');
+  let data=pets.filter(p=>!filter||p.pet_name.toLowerCase().includes(filter)||(owners.find(o=>o.owner_id===p.owner_id)||{name:''}).name.toLowerCase().includes(filter));
+  if(!data.length){tbody.innerHTML=`<tr><td colspan="5" style="text-align:center;color:var(--muted);padding:32px">No pets found.</td></tr>`;return;}
+  tbody.innerHTML=data.map(p=>{
+    const o=owners.find(ow=>ow.owner_id===p.owner_id)||{};
+    const petAppts=appointments.filter(a=>a.pet_id===p.pet_id).sort((a,b)=>new Date(b.date+' '+b.time)-new Date(a.date+' '+a.time));
+    const lastAppt=petAppts[0];
+    const apptDisplay=lastAppt
+      ? `<span style="font-size:12px;font-weight:600;color:var(--text)">${lastAppt.date}</span><br><span style="font-size:11px;color:var(--muted)">${lastAppt.time}</span>`
+      : '<span style="font-size:12px;color:var(--muted)">No appointment yet</span>';
+    return `<tr>
+      <td><span style="font-size:18px;margin-right:8px">${petEmoji[p.type]||'🐾'}</span><strong>${p.pet_name}</strong></td>
+      <td><span class="type-pill">${p.type}</span>${p.breed?`<span style="color:var(--muted);font-size:12px;margin-left:6px">${p.breed}</span>`:''}</td>
+      <td>${o.name||'—'}</td>
+      <td style="color:var(--muted)">${o.contact||'—'}</td>
+      <td>${apptDisplay}</td>
+    </tr>`;
+  }).join('');
+}
+function filterPets(){renderPets(document.getElementById('pet-search').value.toLowerCase())}
+function openAddPetModal(){document.getElementById('pet-modal').classList.add('open')}
+function closePetModal(){document.getElementById('pet-modal').classList.remove('open');clearPetForm()}
+function clearPetForm(){['m-owner-name','m-owner-contact','m-pet-name','m-pet-breed'].forEach(i=>document.getElementById(i).value='');document.getElementById('m-pet-type').value=''}
+function savePet(){
+  const oname=document.getElementById('m-owner-name').value.trim();
+  const ocontact=document.getElementById('m-owner-contact').value.trim();
+  const pname=document.getElementById('m-pet-name').value.trim();
+  const ptype=document.getElementById('m-pet-type').value;
+  const pbreed=document.getElementById('m-pet-breed').value.trim();
+  if(!oname||!ocontact||!pname||!ptype){alert('Please fill in all required fields.');return;}
+  let owner=owners.find(o=>o.name===oname&&o.contact===ocontact);
+  if(!owner){owner={owner_id:nextOwnerId++,name:oname,contact:ocontact};owners.push(owner);}
+  pets.push({pet_id:nextPetId++,owner_id:owner.owner_id,pet_name:pname,type:ptype,breed:pbreed});
+  save();closePetModal();renderPets();showAlert('alert-pet');
+}
+function deletePet(id){
+  if(!confirm('Delete this pet? Related appointments will also be removed.'))return;
+  pets=pets.filter(p=>p.pet_id!==id);
+  appointments=appointments.filter(a=>a.pet_id!==id);
+  save();renderPets();
+}
+ 
+function renderBookForm(){
+  const today=new Date().toISOString().split('T')[0];
+  document.getElementById('book-date').value=today;
+  document.getElementById('book-owner-name').value='';
+  document.getElementById('book-owner-contact').value='';
+  document.getElementById('book-pet-name').value='';
+  document.getElementById('book-pet-type').value='';
+  document.getElementById('book-pet-breed').value='';
+  document.getElementById('book-time').value='';
+  document.getElementById('book-reason').value='';
+}
+function bookAppointment(){
+  const ownerName=document.getElementById('book-owner-name').value.trim();
+  const ownerContact=document.getElementById('book-owner-contact').value.trim();
+  const petName=document.getElementById('book-pet-name').value.trim();
+  const petType=document.getElementById('book-pet-type').value;
+  const petBreed=document.getElementById('book-pet-breed').value.trim();
+  const date=document.getElementById('book-date').value;
+  const time=document.getElementById('book-time').value;
+  const reason=document.getElementById('book-reason').value.trim();
+  if(!ownerName||!ownerContact||!petName||!petType||!date||!time||!reason){alert('Please fill in all required fields.');return;}
+  // Find or create owner
+  let owner=owners.find(o=>o.name===ownerName&&o.contact===ownerContact);
+  if(!owner){owner={owner_id:nextOwnerId++,name:ownerName,contact:ownerContact};owners.push(owner);}
+  // Find or create pet
+  let pet=pets.find(p=>p.owner_id===owner.owner_id&&p.pet_name===petName&&p.type===petType);
+  if(!pet){pet={pet_id:nextPetId++,owner_id:owner.owner_id,pet_name:petName,type:petType,breed:petBreed};pets.push(pet);}
+  // Book appointment
+  appointments.push({appointment_id:nextApptId++,pet_id:pet.pet_id,pet_name:petName,pet_type:petType,owner_name:ownerName,date,time,reason,status:'Pending'});
+  save();renderBookForm();showAlert('alert-book');renderDashboard();
+}
+ 
+function renderSchedule(filterStatus=''){
+  const tbody=document.getElementById('sched-tbody');
+  let data=filterStatus?appointments.filter(a=>a.status===filterStatus):[...appointments];
+  data.sort((a,b)=>a.date.localeCompare(b.date)||a.time.localeCompare(b.time));
+  if(!data.length){tbody.innerHTML=`<tr><td colspan="6" style="text-align:center;color:var(--muted);padding:32px">No appointments found.</td></tr>`;return;}
+  tbody.innerHTML=data.map(a=>{
+    const d=new Date(a.date+'T12:00');
+    const badgeClass=a.status==='Done'?'badge-done':a.status==='Cancelled'?'badge-cancelled':'badge-pending';
+    return `<tr>
+      <td><span style="font-size:15px;margin-right:6px">${petEmoji[a.pet_type]||'🐾'}</span><strong>${a.pet_name||'—'}</strong> <span style="font-size:11.5px;color:var(--muted)">${a.pet_type||''}</span></td>
+      <td>${a.owner_name||'—'}</td>
+      <td><strong>${d.toLocaleDateString('en-PH',{month:'short',day:'numeric',year:'numeric'})}</strong><br><span style="font-size:12px;color:var(--muted)">${fmtTime(a.time)}</span></td>
+      <td style="max-width:200px;font-size:13px">${a.reason}</td>
+      <td><span class="badge ${badgeClass}">${a.status==='Done'?'✓':'○'} ${a.status}</span></td>
+      <td style="white-space:nowrap">
+        <button class="btn btn-secondary btn-sm" onclick="openStatusModal(${a.appointment_id},'${a.status}')">Update</button>
+        ${isAdmin ? `<button class="btn btn-danger btn-sm" style="margin-left:6px" onclick="deleteAppt(${a.appointment_id})">Delete</button>` : ''}
+      </td>
+    </tr>`;
+  }).join('');
+}
+function filterAppts(){renderSchedule(document.getElementById('filter-status').value)}
+function openStatusModal(id,status){
+  document.getElementById('status-appt-id').value=id;
+  document.getElementById('status-select').value=status;
+  document.getElementById('status-modal').classList.add('open');
+}
+function closeStatusModal(){document.getElementById('status-modal').classList.remove('open')}
+function saveStatus(){
+  const id=+document.getElementById('status-appt-id').value;
+  const status=document.getElementById('status-select').value;
+  const appt=appointments.find(a=>a.appointment_id===id);
+  if(appt)appt.status=status;
+  save();closeStatusModal();
+  renderSchedule(document.getElementById('filter-status').value);
+  renderDashboard();showAlert('alert-sched');
+}
+function deleteAppt(id){
+  if(!confirm('Delete this appointment?'))return;
+  appointments=appointments.filter(a=>a.appointment_id!==id);
+  save();renderSchedule(document.getElementById('filter-status').value);renderDashboard();
+}
+ 
+function fmtTime(t){if(!t)return'';const[h,m]=t.split(':');const hr=+h;return `${hr>12?hr-12:hr||12}:${m} ${hr>=12?'PM':'AM'}`;}
+function showAlert(id){const el=document.getElementById(id);el.classList.add('show');setTimeout(()=>el.classList.remove('show'),3000);}
+ 
+renderDashboard();
+initUserUI();
+applyRoleRestrictions();
+</script>
+</body>
+</html>

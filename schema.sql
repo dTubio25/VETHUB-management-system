@@ -1,0 +1,39 @@
+CREATE DATABASE IF NOT EXISTS vethub;
+USE vethub;
+
+CREATE TABLE IF NOT EXISTS owners (
+  owner_id INT AUTO_INCREMENT PRIMARY KEY,
+  name VARCHAR(100) NOT NULL,
+  contact VARCHAR(20) NOT NULL,
+  created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
+);
+
+CREATE TABLE IF NOT EXISTS pets (
+  pet_id INT AUTO_INCREMENT PRIMARY KEY,
+  owner_id INT NOT NULL,
+  pet_name VARCHAR(80) NOT NULL,
+  type ENUM('Dog','Cat','Bird','Rabbit','Hamster','Fish','Other') NOT NULL,
+  breed VARCHAR(80),
+  created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+  FOREIGN KEY (owner_id) REFERENCES owners(owner_id) ON DELETE CASCADE
+);
+
+CREATE TABLE IF NOT EXISTS appointments (
+  appointment_id INT AUTO_INCREMENT PRIMARY KEY,
+  pet_id INT NOT NULL,
+  date DATE NOT NULL,
+  time TIME NOT NULL,
+  reason TEXT NOT NULL,
+  status ENUM('Pending','Done','Cancelled') DEFAULT 'Pending',
+  created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+  FOREIGN KEY (pet_id) REFERENCES pets(pet_id) ON DELETE CASCADE
+);
+
+CREATE TABLE IF NOT EXISTS users (
+  user_id INT AUTO_INCREMENT PRIMARY KEY,
+  username VARCHAR(80) NOT NULL UNIQUE,
+  password_hash VARCHAR(255) NOT NULL,
+  role ENUM('admin','staff') NOT NULL DEFAULT 'staff',
+  full_name VARCHAR(100),
+  created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
+);
